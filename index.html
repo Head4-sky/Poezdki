@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0b1120" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23151e32'/%3E%3Cpath d='M16 36l4-11c1-3 3-5 6-5h12c3 0 5 2 6 5l4 11c2 1 4 3 4 6v6c0 2-1 3-3 3h-3c-2 0-3-1-3-3v-2H21v2c0 2-1 3-3 3h-3c-2 0-3-1-3-3v-6c0-3 2-5 4-6zm7-10l-2 7h22l-2-7c0-1-1-2-3-2H26c-2 0-3 1-3 2zm-2 15a3 3 0 100-6 3 3 0 000 6zm22 0a3 3 0 100-6 3 3 0 000 6z' fill='%233b82f6'/%3E%3C/svg%3E" />
   <title>Мои поездки</title>
   <style>
     :root {
@@ -18,8 +19,6 @@
       --danger: #ef4444;
       --success: #22c55e;
       --radius: 16px;
-      --d1: #3b82f6;
-      --d2: #f59e0b;
     }
 
     * {
@@ -74,6 +73,10 @@
       margin-bottom: 14px;
     }
 
+    .summary-grid.single {
+      grid-template-columns: 1fr;
+    }
+
     .driver-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -86,6 +89,10 @@
       overflow: hidden;
     }
 
+    .driver-card.span-full {
+      grid-column: 1 / -1;
+    }
+
     .driver-card::before {
       content: "";
       position: absolute;
@@ -93,7 +100,7 @@
       left: 0;
       right: 0;
       height: 3px;
-      background: var(--card-accent, var(--d1));
+      background: var(--card-accent, #3b82f6);
     }
 
     .driver-head {
@@ -287,9 +294,15 @@
       padding: 6px 0;
     }
 
+    .slot-row.stacked {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+    }
+
     .slot-row + .slot-row {
       border-top: 1px solid rgba(148, 163, 184, 0.08);
-      margin-top: 2px;
+      margin-top: 4px;
       padding-top: 10px;
     }
 
@@ -305,7 +318,7 @@
 
     .slot-buttons {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
       gap: 8px;
       flex: 1;
     }
@@ -368,7 +381,7 @@
     .section-title {
       font-size: 15px;
       font-weight: 700;
-      margin: 0 0 10px 0;
+      margin: 0 0 12px 0;
     }
 
     .history-item {
@@ -421,6 +434,46 @@
     }
 
     /* Settings */
+    .driver-edit-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .driver-edit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .driver-edit-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .del-driver-btn {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .del-driver-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
     .field {
       margin-bottom: 14px;
     }
@@ -454,21 +507,40 @@
 
     .color-row {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .color-swatch {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: 2px solid transparent;
       cursor: pointer;
+      padding: 0;
     }
 
     .color-swatch.selected {
       border-color: #ffffff;
-      transform: scale(1.1);
+      transform: scale(1.12);
+    }
+
+    .btn-add-driver {
+      width: 100%;
+      border: 1.5px dashed rgba(96, 165, 250, 0.45);
+      background: rgba(59, 130, 246, 0.08);
+      color: #93c5fd;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-add-driver:active {
+      transform: scale(0.98);
     }
 
     .row-2 {
@@ -668,23 +740,15 @@
     <section id="view-settings" class="view">
       <div class="section-card">
         <h2 class="section-title">Водители</h2>
-        <div class="field">
-          <label for="d1Name">Имя первого водителя</label>
-          <input class="input" id="d1Name" maxlength="20" placeholder="Например: Саша" />
-          <div class="color-row" id="d1Colors"></div>
-        </div>
-        <div class="field">
-          <label for="d2Name">Имя второго водителя</label>
-          <input class="input" id="d2Name" maxlength="20" placeholder="Например: Дима" />
-          <div class="color-row" id="d2Colors"></div>
-        </div>
+        <div id="driversSettingsList"></div>
+        <button class="btn-add-driver" id="addDriverBtn">+ Добавить водителя</button>
       </div>
 
       <div class="section-card">
         <h2 class="section-title">Стоимость (по желанию)</h2>
         <div class="row-2">
           <div class="field">
-            <label for="priceInput">Цена 1 поездки (0 = не считать деньги)</label>
+            <label for="priceInput">Цена 1 поездки (0 = не считать)</label>
             <input class="input" id="priceInput" type="number" min="0" step="1" inputmode="numeric" />
           </div>
           <div class="field">
@@ -739,7 +803,7 @@
   <script>
     (() => {
       const STORAGE_KEY = 'carpool_tracker_v1';
-      const COLORS = ['#3b82f6', '#f59e0b', '#10b981', '#8b5cf6', '#f43f5e'];
+      const COLORS = ['#3b82f6', '#f59e0b', '#10b981', '#8b5cf6', '#f43f5e', '#06b6d4', '#f97316', '#ec4899'];
       const DAY_NAMES = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
       const DAY_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
       const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -749,24 +813,42 @@
           { id: 1, name: 'Водитель 1', color: '#3b82f6' },
           { id: 2, name: 'Водитель 2', color: '#f59e0b' }
         ],
+        nextDriverId: 3,
         pricePerRide: 0,
         currency: '₴',
         rides: {},
         settlements: []
       });
 
+      function computeNextId(data) {
+        let maxId = 2;
+        for (const d of (data.drivers || [])) {
+          if (d.id > maxId) maxId = d.id;
+        }
+        for (const r of Object.values(data.rides || {})) {
+          if (r && r.driverId > maxId) maxId = r.driverId;
+        }
+        for (const s of (data.settlements || [])) {
+          if (s && s.driverId > maxId) maxId = s.driverId;
+        }
+        return Math.max(data.nextDriverId || 0, maxId + 1);
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return defaultState();
           const parsed = JSON.parse(raw);
-          return {
-            ...defaultState(),
+          const base = defaultState();
+          const merged = {
+            ...base,
             ...parsed,
-            drivers: Array.isArray(parsed.drivers) && parsed.drivers.length === 2 ? parsed.drivers : defaultState().drivers,
+            drivers: Array.isArray(parsed.drivers) && parsed.drivers.length > 0 ? parsed.drivers : base.drivers,
             rides: parsed.rides || {},
             settlements: Array.isArray(parsed.settlements) ? parsed.settlements : []
           };
+          merged.nextDriverId = computeNextId(merged);
+          return merged;
         } catch {
           return defaultState();
         }
@@ -867,15 +949,19 @@
 
       function renderSummary() {
         const grid = document.getElementById('summaryGrid');
-        grid.innerHTML = state.drivers.map(driver => {
+        grid.className = `summary-grid ${state.drivers.length === 1 ? 'single' : ''}`;
+        const oddExtra = state.drivers.length > 2 && state.drivers.length % 2 === 1;
+
+        grid.innerHTML = state.drivers.map((driver, idx) => {
           const unsettled = getDriverUnsettled(driver.id);
           const count = unsettled.length;
           const moneyHtml = state.pricePerRide > 0
             ? `<div class="driver-money">${count * state.pricePerRide} ${escapeHtml(state.currency)}</div>`
             : '';
+          const spanClass = oddExtra && idx === state.drivers.length - 1 ? 'span-full' : '';
 
           return `
-            <div class="driver-card" style="--card-accent: ${driver.color}">
+            <div class="driver-card ${spanClass}" style="--card-accent: ${driver.color}">
               <div class="driver-head">
                 <span class="dot" style="background: ${driver.color}"></span>
                 <span class="driver-name">${escapeHtml(driver.name)}</span>
@@ -933,8 +1019,10 @@
       function renderSlotRow(dateKey, slot, label) {
         const rideKey = `${dateKey}_${slot}`;
         const ride = state.rides[rideKey];
+        const stacked = state.drivers.length >= 3 ? 'stacked' : '';
+        const activeIds = new Set(state.drivers.map(d => d.id));
 
-        const buttons = state.drivers.map(driver => {
+        let buttons = state.drivers.map(driver => {
           const isActive = ride && ride.driverId === driver.id;
           const isSettled = isActive && ride.settled;
           let style = '';
@@ -954,8 +1042,22 @@
           `;
         }).join('');
 
+        if (ride && !activeIds.has(ride.driverId)) {
+          const dName = ride.driverName || 'Удалён';
+          const dColor = ride.driverColor || '#94a3b8';
+          buttons += `
+            <button
+              class="pick-btn active settled"
+              style="border-color: ${dColor}; color: ${dColor};"
+              onclick="window._app.askClearOrphanRide('${rideKey}')"
+            >
+              ✓ ${escapeHtml(dName)}
+            </button>
+          `;
+        }
+
         return `
-          <div class="slot-row">
+          <div class="slot-row ${stacked}">
             <div class="slot-label">${label}</div>
             <div class="slot-buttons">${buttons}</div>
           </div>
@@ -964,17 +1066,29 @@
 
       function renderHistory() {
         const statsEl = document.getElementById('allTimeStats');
-        const counts = { 1: 0, 2: 0 };
-        for (const val of Object.values(state.rides)) {
-          if (val && counts[val.driverId] !== undefined) counts[val.driverId]++;
+        const map = new Map();
+        for (const d of state.drivers) {
+          map.set(d.id, { name: d.name, color: d.color, count: 0 });
         }
-        statsEl.innerHTML = state.drivers.map(d => `
+        for (const val of Object.values(state.rides)) {
+          if (!val) continue;
+          if (!map.has(val.driverId)) {
+            map.set(val.driverId, {
+              name: val.driverName || `Водитель #${val.driverId}`,
+              color: val.driverColor || '#94a3b8',
+              count: 0
+            });
+          }
+          map.get(val.driverId).count++;
+        }
+
+        statsEl.innerHTML = Array.from(map.values()).map(item => `
           <div style="display:flex; justify-content:space-between; padding:6px 0; font-size:14px;">
             <span style="display:flex; align-items:center; gap:8px;">
-              <span class="dot" style="background:${d.color}"></span>
-              ${escapeHtml(d.name)}
+              <span class="dot" style="background:${item.color}"></span>
+              ${escapeHtml(item.name)}
             </span>
-            <strong>${counts[d.id]} ${pluralRides(counts[d.id])}</strong>
+            <strong>${item.count} ${pluralRides(item.count)}</strong>
           </div>
         `).join('');
 
@@ -985,7 +1099,8 @@
         }
 
         listEl.innerHTML = state.settlements.map(s => {
-          const driver = state.drivers.find(d => d.id === s.driverId) || { name: s.driverName, color: '#94a3b8' };
+          const driver = state.drivers.find(d => d.id === s.driverId);
+          const color = driver ? driver.color : (s.driverColor || '#94a3b8');
           const d = new Date(s.date);
           const dateStr = `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
           const moneyStr = s.amount > 0 ? ` • ${s.amount} ${escapeHtml(s.currency)}` : '';
@@ -994,7 +1109,7 @@
             <div class="history-item">
               <div class="history-top">
                 <div class="history-driver">
-                  <span class="dot" style="background:${driver.color}"></span>
+                  <span class="dot" style="background:${color}"></span>
                   <span>${escapeHtml(s.driverName)}</span>
                 </div>
                 <strong>${s.count} ${pluralRides(s.count)}${moneyStr}</strong>
@@ -1008,25 +1123,60 @@
       }
 
       function renderSettings() {
-        document.getElementById('d1Name').value = state.drivers[0].name;
-        document.getElementById('d2Name').value = state.drivers[1].name;
+        const container = document.getElementById('driversSettingsList');
+        const canDelete = state.drivers.length > 1;
+
+        container.innerHTML = state.drivers.map((driver, idx) => `
+          <div class="driver-edit-box">
+            <div class="driver-edit-head">
+              <div class="driver-edit-title">
+                <span class="dot" style="background:${driver.color}"></span>
+                <span>Водитель ${idx + 1}</span>
+              </div>
+              <button
+                type="button"
+                class="del-driver-btn"
+                onclick="window._app.askDeleteDriver(${driver.id})"
+                ${canDelete ? '' : 'disabled'}
+              >Удалить</button>
+            </div>
+            <input
+              class="input"
+              data-driver-input="${driver.id}"
+              maxlength="20"
+              value="${escapeHtml(driver.name)}"
+              placeholder="Имя водителя"
+            />
+            <div class="color-row">
+              ${COLORS.map(c => `
+                <button
+                  type="button"
+                  class="color-swatch ${c === driver.color ? 'selected' : ''}"
+                  style="background: ${c}"
+                  onclick="window._app.setColor(${driver.id}, '${c}')"
+                ></button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+
         document.getElementById('priceInput').value = state.pricePerRide || '';
         document.getElementById('currencyInput').value = state.currency || '₴';
-
-        renderColorPickers(0, 'd1Colors');
-        renderColorPickers(1, 'd2Colors');
       }
 
-      function renderColorPickers(driverIndex, containerId) {
-        const current = state.drivers[driverIndex].color;
-        document.getElementById(containerId).innerHTML = COLORS.map(c => `
-          <button
-            type="button"
-            class="color-swatch ${c === current ? 'selected' : ''}"
-            style="background: ${c}"
-            onclick="window._app.setColor(${driverIndex}, '${c}')"
-          ></button>
-        `).join('');
+      function syncDraftSettings() {
+        document.querySelectorAll('[data-driver-input]').forEach(inp => {
+          const id = Number(inp.dataset.driverInput);
+          const driver = state.drivers.find(d => d.id === id);
+          if (driver) {
+            const val = inp.value.trim();
+            if (val) driver.name = val;
+          }
+        });
+        const priceEl = document.getElementById('priceInput');
+        const curEl = document.getElementById('currencyInput');
+        if (priceEl) state.pricePerRide = Math.max(0, Number(priceEl.value) || 0);
+        if (curEl && curEl.value.trim()) state.currency = curEl.value.trim();
       }
 
       function formatRidesSummary(items) {
@@ -1050,7 +1200,14 @@
         if (existing && existing.driverId === driverId) {
           delete state.rides[rideKey];
         } else {
-          state.rides[rideKey] = { driverId, settled: false, settlementId: null };
+          const d = state.drivers.find(dr => dr.id === driverId);
+          state.rides[rideKey] = {
+            driverId,
+            driverName: d ? d.name : '',
+            driverColor: d ? d.color : '',
+            settled: false,
+            settlementId: null
+          };
         }
         saveState();
         renderAll();
@@ -1072,10 +1229,24 @@
           applyRideChange(rideKey, driverId);
         },
 
+        askClearOrphanRide(rideKey) {
+          openModal({
+            title: 'Удалить старую отметку?',
+            text: 'Этот водитель был удалён, а поездка осталась из прошлого расчёта. Убрать её из календаря?',
+            confirmText: 'Убрать',
+            confirmColor: '#ef4444',
+            onConfirm: () => {
+              delete state.rides[rideKey];
+              saveState();
+              renderAll();
+            }
+          });
+        },
+
         askSettle(driverId) {
           const driver = state.drivers.find(d => d.id === driverId);
           const items = getDriverUnsettled(driverId);
-          if (items.length === 0) return;
+          if (!driver || items.length === 0) return;
 
           const sumText = state.pricePerRide > 0
             ? ` на сумму ${items.length * state.pricePerRide} ${state.currency}`
@@ -1092,6 +1263,8 @@
               for (const item of items) {
                 state.rides[item.key] = {
                   driverId,
+                  driverName: driver.name,
+                  driverColor: driver.color,
                   settled: true,
                   settlementId: id
                 };
@@ -1101,6 +1274,7 @@
                 date: new Date().toISOString(),
                 driverId,
                 driverName: driver.name,
+                driverColor: driver.color,
                 count: items.length,
                 amount: state.pricePerRide > 0 ? items.length * state.pricePerRide : 0,
                 currency: state.currency,
@@ -1124,6 +1298,15 @@
               const idx = state.settlements.findIndex(s => s.id === settlementId);
               if (idx === -1) return;
               const s = state.settlements[idx];
+
+              if (!state.drivers.some(d => d.id === s.driverId)) {
+                state.drivers.push({
+                  id: s.driverId,
+                  name: s.driverName,
+                  color: s.driverColor || '#94a3b8'
+                });
+              }
+
               for (const key of (s.keys || [])) {
                 if (state.rides[key] && state.rides[key].settlementId === settlementId) {
                   state.rides[key].settled = false;
@@ -1141,7 +1324,7 @@
         copyReport(driverId) {
           const driver = state.drivers.find(d => d.id === driverId);
           const items = getDriverUnsettled(driverId);
-          if (items.length === 0) return;
+          if (!driver || items.length === 0) return;
 
           const summary = formatRidesSummary(items);
           const moneyLine = state.pricePerRide > 0
@@ -1159,10 +1342,50 @@
           }
         },
 
-        setColor(driverIndex, color) {
-          state.drivers[driverIndex].color = color;
+        setColor(driverId, color) {
+          syncDraftSettings();
+          const driver = state.drivers.find(d => d.id === driverId);
+          if (!driver) return;
+          driver.color = color;
           saveState();
           renderAll();
+        },
+
+        askDeleteDriver(driverId) {
+          if (state.drivers.length <= 1) {
+            showToast('Должен остаться хотя бы 1 водитель');
+            return;
+          }
+          syncDraftSettings();
+          const driver = state.drivers.find(d => d.id === driverId);
+          if (!driver) return;
+          const unsettled = getDriverUnsettled(driverId);
+
+          const text = unsettled.length > 0
+            ? `У водителя «${driver.name}» ещё есть ${unsettled.length} неоплаченных поездок. Они будут удалены (лучше сначала сделать «Расчёт ✓»). Прошлые закрытые расчёты в истории останутся.`
+            : `Текущих неоплаченных поездок нет. История прошлых расчётов сохранится.`;
+
+          openModal({
+            title: `Удалить «${driver.name}»?`,
+            text,
+            confirmText: 'Удалить',
+            confirmColor: '#ef4444',
+            onConfirm: () => {
+              for (const [key, ride] of Object.entries(state.rides)) {
+                if (!ride || ride.driverId !== driverId) continue;
+                if (ride.settled) {
+                  ride.driverName = driver.name;
+                  ride.driverColor = driver.color;
+                } else {
+                  delete state.rides[key];
+                }
+              }
+              state.drivers = state.drivers.filter(d => d.id !== driverId);
+              saveState();
+              renderAll();
+              showToast(`Водитель «${driver.name}» удалён`);
+            }
+          });
         }
       };
 
@@ -1219,16 +1442,31 @@
         scrollToToday();
       });
 
-      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
-        const n1 = document.getElementById('d1Name').value.trim() || 'Водитель 1';
-        const n2 = document.getElementById('d2Name').value.trim() || 'Водитель 2';
-        const price = Math.max(0, Number(document.getElementById('priceInput').value) || 0);
-        const currency = document.getElementById('currencyInput').value.trim() || '₴';
+      document.getElementById('addDriverBtn').addEventListener('click', () => {
+        syncDraftSettings();
+        const usedColors = new Set(state.drivers.map(d => d.color));
+        const freeColor = COLORS.find(c => !usedColors.has(c)) || COLORS[state.drivers.length % COLORS.length];
+        const newId = state.nextDriverId++;
+        const newNum = state.drivers.length + 1;
 
-        state.drivers[0].name = n1;
-        state.drivers[1].name = n2;
-        state.pricePerRide = price;
-        state.currency = currency;
+        state.drivers.push({
+          id: newId,
+          name: `Водитель ${newNum}`,
+          color: freeColor
+        });
+        saveState();
+        renderAll();
+        showToast('Водитель добавлен');
+
+        const inp = document.querySelector(`[data-driver-input="${newId}"]`);
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      });
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        syncDraftSettings();
         saveState();
         renderAll();
         showToast('Настройки сохранены');
@@ -1260,6 +1498,7 @@
               throw new Error('bad format');
             }
             state = { ...defaultState(), ...data };
+            state.nextDriverId = computeNextId(state);
             saveState();
             renderAll();
             showToast('Данные восстановлены');
@@ -1274,7 +1513,7 @@
       document.getElementById('modalCancel').addEventListener('click', closeModal);
       document.getElementById('modalBackdrop').addEventListener('click', (e) => {
         if (e.target.id === 'modalBackdrop') closeModal();
-        });
+      });
       document.getElementById('modalConfirm').addEventListener('click', () => {
         if (modalCallback) modalCallback();
         closeModal();
