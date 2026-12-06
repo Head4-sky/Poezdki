@@ -1274,3 +1274,22 @@
       document.getElementById('modalCancel').addEventListener('click', closeModal);
       document.getElementById('modalBackdrop').addEventListener('click', (e) => {
         if (e.target.id === 'modalBackdrop') closeModal();
+        });
+      document.getElementById('modalConfirm').addEventListener('click', () => {
+        if (modalCallback) modalCallback();
+        closeModal();
+      });
+
+      function scrollToToday() {
+        const el = document.getElementById(`day-${toDateKey(new Date())}`);
+        if (el) {
+          setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+        }
+      }
+
+      renderAll();
+      scrollToToday();
+    })();
+  </script>
+</body>
+</html>
